@@ -207,8 +207,11 @@ def getPlayerData():
     player_id = request.args["id"]
     if game_id in running_games:
         return jsonify(running_games[game_id].getPlayerData(player_id))
+    elif game_id in waiting_games:
+        return jsonify(waiting_games[game_id].getPlayerData(player_id))
     return "error: game not found"
 
+    print(f"getData: game_id={game_id}, in_running={game_id in running_games}, in_waiting={game_id in waiting_games}")
 @app.route("/data",methods=["GET"])
 # SEND ALL GAME DATA TO PLAYERS
 def getData():
@@ -217,6 +220,8 @@ def getData():
     player_id = request.args["id"]
     if game_id in running_games:
         return jsonify(running_games[game_id].getData(player_id))
+    elif game_id in waiting_games:
+        return jsonify(waiting_games[game_id].getData(player_id))
     return "error: game not found"
 
 @app.route("/play",methods=["POST"])
@@ -229,6 +234,10 @@ def playCard():
 
     if game_id in running_games:
         running_games[game_id].play(player_id, card)
+        return "success"
+    elif game_id in waiting_games:
+        waiting_games[game_id].play(player_id, card)
+        return "success"
     return "error: game not found"
 
 @app.route("/draw",methods=["POST"])
@@ -239,6 +248,10 @@ def drawCard():
     player_id = json["id"]
     if game_id in running_games:
         running_games[game_id].draw(player_id)
+        return "success"
+    elif game_id in waiting_games:
+        waiting_games[game_id].draw(player_id)
+        return "success"
     return "error: game not found"
 
 @app.route("/return",methods=["POST"])
